@@ -64,32 +64,32 @@ export interface SoccerData {
   [k: string]: unknown;
 }
 
-/** One Scores update record (soccer subset). `seq` is the on-chain-provable sequence. */
+/** One Scores update record (soccer subset). `Seq` is the on-chain-provable
+ *  sequence. NOTE: live records are PascalCase (verified 2026-07-11), e.g.
+ *  {"FixtureId":18209181,"GameState":"scheduled","Action":"coverage_update",
+ *   "Ts":...,"Seq":0,"Data":{},"Stats":{}} */
 export interface ScoreUpdate {
-  fixtureId: number;
-  gameState: string;
-  startTime: number;
-  isTeam: boolean;
-  fixtureGroupId: number;
-  competitionId: number;
-  countryId: number;
-  sportId: number;
-  participant1IsHome: boolean;
-  participant1Id: number;
-  participant2Id: number;
-  action: string;
-  id: number;
-  ts: number;
-  connectionId: number;
-  seq: number;
-  statusSoccerId?: unknown;
-  confirmed?: boolean;
-  clock?: SoccerFixtureClock;
-  scoreSoccer?: { Participant1: SoccerTotalScore; Participant2: SoccerTotalScore };
-  dataSoccer?: SoccerData;
+  FixtureId: number;
+  GameState: string;
+  StartTime: number;
+  IsTeam: boolean;
+  FixtureGroupId: number;
+  CompetitionId: number;
+  CountryId: number;
+  SportId: number;
+  Participant1IsHome: boolean;
+  Participant1Id: number;
+  Participant2Id: number;
+  Action: string;
+  Id: number;
+  Ts: number;
+  ConnectionId: number;
+  Seq: number;
+  Clock?: SoccerFixtureClock;
+  Score?: { Participant1: SoccerTotalScore; Participant2: SoccerTotalScore };
+  Data?: SoccerData;
   /** Map of statKey -> value (settlement stats). */
-  stats?: Record<string, number>;
-  possession?: number;
+  Stats?: Record<string, number>;
   [k: string]: unknown;
 }
 

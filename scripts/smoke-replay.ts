@@ -12,9 +12,9 @@ fs.mkdirSync(dir, { recursive: true });
 
 const t0 = Date.now() - 60_000;
 const scoreFrames = [
-  { ts: t0, data: { fixtureId: FIXTURE, gameState: "H1", action: "kickoff", seq: 1, ts: t0, stats: { "1": 0, "2": 0 } } },
-  { ts: t0 + 10_000, data: { fixtureId: FIXTURE, gameState: "H1", action: "goal", seq: 2, ts: t0 + 10_000, stats: { "1": 1, "2": 0 } } },
-  { ts: t0 + 20_000, data: { fixtureId: FIXTURE, gameState: "F", action: "game_finalised", seq: 3, ts: t0 + 20_000, stats: { "1": 1, "2": 0 } } },
+  { ts: t0, data: { FixtureId: FIXTURE, GameState: "H1", Action: "kickoff", Seq: 1, Ts: t0, Stats: { "1": 0, "2": 0 } } },
+  { ts: t0 + 10_000, data: { FixtureId: FIXTURE, GameState: "H1", Action: "goal", Seq: 2, Ts: t0 + 10_000, Stats: { "1": 1, "2": 0 } } },
+  { ts: t0 + 20_000, data: { FixtureId: FIXTURE, GameState: "F", Action: "game_finalised", Seq: 3, Ts: t0 + 20_000, Stats: { "1": 1, "2": 0 } } },
 ];
 const oddsFrames = [
   { ts: t0 + 5_000, data: { FixtureId: FIXTURE, MessageId: "m1", Ts: t0 + 5_000, Bookmaker: "StablePrice", BookmakerId: 1, SuperOddsType: "1X2", InRunning: true, PriceNames: ["1", "X", "2"], Pct: ["50.000", "30.000", "20.000"] } },
@@ -38,8 +38,8 @@ const timeout = setTimeout(() => ac.abort(), 8000);
 
 const collector = (async () => {
   for await (const msg of tx.scoresStream({ signal: ac.signal })) {
-    received.push(msg.data.action);
-    if (msg.data.action === "game_finalised") break;
+    received.push(msg.data.Action);
+    if (msg.data.Action === "game_finalised") break;
   }
 })();
 
@@ -53,12 +53,12 @@ const snapshot = await tx.scoresSnapshot(FIXTURE);
 const odds = await tx.oddsSnapshot(FIXTURE);
 
 console.log("stream actions:", received);
-console.log("snapshot seq:", snapshot.seq, "gameState:", snapshot.gameState);
+console.log("snapshot seq:", snapshot.Seq, "gameState:", snapshot.GameState);
 console.log("odds markets:", odds.map((o) => o.SuperOddsType));
 
 const ok =
   received.join(",") === "kickoff,goal,game_finalised" &&
-  snapshot.seq === 3 &&
+  snapshot.Seq === 3 &&
   odds.length === 1 &&
   odds[0].SuperOddsType === "1X2";
 

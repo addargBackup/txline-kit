@@ -26,7 +26,7 @@ export async function fetchFixture(opts: FetchOptions): Promise<{ scores: number
 
   // Scores: single call returns the full ordered update sequence.
   const scores = await client.scoresHistorical(opts.fixtureId);
-  const scoreFrames: CorpusFrame<ScoreUpdate>[] = scores.map((u) => ({ ts: u.ts, data: u }));
+  const scoreFrames: CorpusFrame<ScoreUpdate>[] = scores.map((u) => ({ ts: u.Ts, data: u }));
 
   // Odds: walk the 5-minute bucket endpoints across the match window
   // (from 90 min before the first score update to 30 min after the last).

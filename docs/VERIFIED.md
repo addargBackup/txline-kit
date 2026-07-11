@@ -44,6 +44,56 @@ Working call pattern (from subscription_scores_1stat.ts): map API proof hashes w
 `.methods.validateStatV2(payload, strategy).accounts({dailyScoresMerkleRoots}).view()`
 with a 1_400_000 compute-unit budget preInstruction. CPI works the same from a program.
 
+## LIVE-DATA FINDINGS (2026-07-11, fixture 18209181 France vs Morocco, finished 2-0)
+
+### Score records are PascalCase and carry a full Stats map
+Live records: `{FixtureId, GameState, StartTime, Action, Ts, Seq, StatusId, Score,
+Stats, PlayerStats, Data, ...}` — PascalCase, NOT the camelCase in older doc prose.
+`Stats` = map of composed statKey -> cumulative value for EVERY period prefix, e.g.
+`{"1":2,"2":0,"7":5,"1007":3,"3007":2,...}`. Resolution engines just read Stats.
+
+### Phase lives in StatusId, NOT GameState
+`GameState` stayed "scheduled" all match (it's a coverage/schedule field).
+Observed StatusId sequence: null(pre) -> 1(NS) -> 2(H1) -> 3(HT) -> 4(H2) -> 5(F)
+-> 100(game_finalised, exactly one record, Action="game_finalised").
+Track phases via StatusId with the PHASE constants; finality via isFinalised().
+
+### CRITICAL SOUNDNESS RULE: stat.period == 100 marks finality
+statsToProve from the FINAL seq: `{"key":1,"value":2,"period":100}` (period=100
+even for H1 keys like 1001). From a MID-MATCH seq (H2, score 1-0):
+`{"key":1,"value":1,"period":4}` — period = phase id of the proven record.
+=> An on-chain settle instruction MUST require stat.period == 100; that makes
+mid-match proofs unusable for settlement. Also: `key` is the FULL composed statKey
+(request 1001 -> key 1001), so match keys exactly against the market spec.
+
+### Proofs are tiny — single-tx settlement is viable
+Final-seq proof for statKeys=1,2,1001: subTree=1 node, mainTree=1 node,
+statProofs=[4,2,2] nodes; ~534 bytes of borsh payload. Note the proof summary's
+updateStats covers a batch (updateCount=1 here); ts arg = its minTimestamp.
+
+### (c) Clock: NOT populated
+0 of 1116 updates had Clock set. Estimate match time from StatusId transitions
+(H1 start / HT / H2 start anchors) + event record Ts (+ Data.Minutes when present).
+
+### (d) Odds: rich IN-PLAY only; snapshots empty pre-match and post-match
+oddsSnapshot returned 0 records both for a finished match and an upcoming one
+(19h before kickoff). But the 5-minute bucket endpoints during the match window
+yielded 66,337 StablePrice records: 53 distinct markets — 1X2_PARTICIPANT_RESULT
+(full + half=1), OVERUNDER_PARTICIPANT_GOALS (lines 0.5..4+, full + half=1),
+ASIANHANDICAP_PARTICIPANT_GOALS (many lines). PriceNames: [part1,draw,part2] /
+[over,under]. Bookmaker="TXLineStablePriceDemargined". `Prices` = decimal odds
+x1000 (e.g. 1518 = 1.518); `Pct` = de-margined percentages, "NA" on AH quarter
+lines. MarketParameters like "line=2.5"; MarketPeriod like "half=1".
+
+### (e) CONFIRMED: World Cup competitionId = 72
+38 fixtures returned incl. France vs Morocco, Argentina fixtures, etc.
+Upcoming (as of 2026-07-11): 18213979 Norway vs England (Jul 11 21:00 UTC),
+18222446 Argentina vs Switzerland, 18237038 France vs Spain.
+
+### /api/scores/historical returns SSE-FORMATTED TEXT, not JSON
+Body is "data: {...}\n\n" frames. The kit's fetchJson auto-detects and parses
+this (parseJsonOrSseBody). Log in FEEDBACK.md.
+
 ## (b) period-prefix 0 meaning — PARTIAL
 ScoreStat = { key, value, period } — period is a SEPARATE field on the stat, and
 period prefixes (1000/2000/...) encode into the requested statKey. ETTotal (7000)

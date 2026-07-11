@@ -2,7 +2,7 @@ import type { Keypair } from "@solana/web3.js";
 import { AuthManager } from "./auth.js";
 import { TxlineHttpError, TxlineNetworkMismatchError } from "./errors.js";
 import { NETWORKS, type NetworkConfig, type NetworkName } from "./networks.js";
-import { sseStream, type SseMessage } from "./sse.js";
+import { SseParser, sseStream, type SseMessage } from "./sse.js";
 import type {
   Fixture, OddsPayload, ProofBundle, ScoreUpdate, ScoresSnapshot, StreamHealth,
 } from "./types.js";
@@ -49,6 +49,19 @@ export interface TxlineClient {
   scoresStream(o?: StreamOptions): AsyncGenerator<SseMessage<ScoreUpdate>>;
   oddsStream(o?: StreamOptions): AsyncGenerator<SseMessage<OddsPayload>>;
   health(): StreamHealth;
+}
+
+/** Some endpoints (e.g. /scores/historical) return a body of SSE-formatted
+ *  "data: {...}" frames instead of a JSON document (live-verified 2026-07-11).
+ *  Detect and normalize: SSE bodies become an array of the data payloads. */
+function parseJsonOrSseBody<T>(text: string): T {
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith("data:") || trimmed.startsWith("id:") || trimmed.startsWith("event:")) {
+    const parser = new SseParser();
+    const frames = parser.push(text.endsWith("\n\n") ? text : text + "\n\n");
+    return frames.filter((f) => f.event !== "heartbeat").map((f) => f.data) as T;
+  }
+  return JSON.parse(text) as T;
 }
 
 export function createTxlineClient(opts: TxlineClientOptions): TxlineClient {
@@ -108,7 +121,8 @@ export function createTxlineClient(opts: TxlineClientOptions): TxlineClient {
     if (!res.ok) {
       throw new TxlineHttpError(res.status, url.toString(), await res.text());
     }
-    return (await res.json()) as T;
+    const text = await res.text();
+    return parseJsonOrSseBody<T>(text);
   }
 
   function makeStream<T>(pathname: string, side: "scores" | "odds", o?: StreamOptions) {

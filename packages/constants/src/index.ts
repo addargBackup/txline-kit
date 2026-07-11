@@ -92,9 +92,10 @@ export function isVoidable(phase: number | string): boolean {
   return p !== undefined && VOIDABLE.has(p);
 }
 
-/** Final, immutable record for a fixture (per soccer-feed docs). */
-export function isFinalised(update: { action?: string }): boolean {
-  return update?.action === "game_finalised";
+/** Final, immutable record for a fixture (per soccer-feed docs). Live records
+ *  are PascalCase (`Action`); older docs show camelCase — accept both. */
+export function isFinalised(update: { Action?: string; action?: string }): boolean {
+  return (update?.Action ?? update?.action) === "game_finalised";
 }
 
 // ---------------------------------------------------------------------------

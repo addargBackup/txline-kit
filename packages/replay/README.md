@@ -42,4 +42,8 @@ Also exposes `startReplayServer()` and `fetchFixture()` programmatically —
 see the root repo's `agent/src/demo.ts` and `keeper/src/demo-replay.ts` for
 real one-command demo harnesses built on it.
 
+## Author
+
+Built by [addargBackup](https://github.com/addargBackup) · [@addarg7](https://x.com/addarg7)
+
 MIT licensed.

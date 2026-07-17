@@ -27,4 +27,8 @@ Every helper here reflects the *live wire format*, not just the OpenAPI spec —
 notably `isLive`/`isFinalised` read `StatusId`, not `GameState` (which stays
 `"scheduled"` for an entire live match on the real feed).
 
+## Author
+
+Built by [addargBackup](https://github.com/addargBackup) · [@addarg7](https://x.com/addarg7)
+
 MIT licensed.

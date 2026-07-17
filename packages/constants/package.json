@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Stat-key algebra, game phases, event enums, and odds math for the TxLINE sports data API",
   "type": "module",
+  "author": "addargBackup (https://x.com/addarg7)",
   "license": "MIT",
   "keywords": ["txline", "txodds", "sports-data", "soccer", "odds", "world-cup"],
   "repository": { "type": "git", "url": "git+https://github.com/addargBackup/txline-kit.git", "directory": "packages/constants" },

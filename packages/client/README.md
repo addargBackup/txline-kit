@@ -48,4 +48,8 @@ const tx = createTxlineClient({ network: "replay", baseUrl: "http://localhost:87
 - SSE reconnects with jittered backoff and `Last-Event-ID` resume; readers are cleaned up when you break out of a `for await` loop.
 - Proof helpers (`toBytes32`, `toProofNodes`, PDA derivation, `validateStatV2` payload/strategy builders) match the *actual* `txoracle` IDL grammar.
 
+## Author
+
+Built by [addargBackup](https://github.com/addargBackup) · [@addarg7](https://x.com/addarg7)
+
 MIT licensed.

@@ -97,3 +97,4 @@ const pda = dailyScoresRootsPda(
 - Silent SSE outside live match windows is normal; reconnects resume via `Last-Event-ID`.
 - Odds probabilities come from `Pct` (de-margined); market availability is
   discovered per fixture (`discoverMarkets`), never assumed.
+# txline-kit
